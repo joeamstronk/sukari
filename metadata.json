@@ -1,0 +1,6 @@
+{
+  "name": "Sukari",
+  "description": "Quick-commerce local grocery marketplace with real-time inventory tracking, delivery route optimization, farmer analytics, and automated payouts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

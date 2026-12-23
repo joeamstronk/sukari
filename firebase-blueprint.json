@@ -1,0 +1,227 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Public profile and marketplace role settings for a buyer or local farmer vendor.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["customer", "vendor"] },
+        "farmId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "farmName": { "type": "string", "maxLength": 120 },
+        "payoutSchedule": { "type": "string", "enum": ["daily", "weekly", "biweekly"] },
+        "autoPayoutEnabled": { "type": "boolean" },
+        "bankLast4": { "type": "string", "maxLength": 4, "pattern": "^[0-9]{0,4}$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "payoutSchedule", "autoPayoutEnabled", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "User Private Info",
+      "description": "Isolated PII document containing contact and delivery address information.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "addressLabel": { "type": "string", "maxLength": 200 },
+        "deliveryZone": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "updatedAt"]
+    },
+    "Farm": {
+      "title": "Local Farm",
+      "description": "Local farm or food producer selling groceries on Sukari.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "region": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "specialty": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rating": { "type": "number" },
+        "leadTimeMinutes": { "type": "number" },
+        "hubX": { "type": "number" },
+        "hubY": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "region", "specialty", "ownerId", "rating", "leadTimeMinutes", "hubX", "hubY", "active", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Grocery Product",
+      "description": "Marketplace grocery item with real-time stock tracking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 400 },
+        "category": { "type": "string", "enum": ["produce", "fruits", "dairy", "bakery", "protein"] },
+        "farmId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "farmName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "vendorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "price": { "type": "number" },
+        "compareAtPrice": { "type": "number" },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "stock": { "type": "number" },
+        "lowStockThreshold": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 300 },
+        "originLabel": { "type": "string", "maxLength": 80 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "description", "category", "farmId", "farmName", "vendorId", "price", "unit", "stock", "lowStockThreshold", "imageUrl", "originLabel", "isActive", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Customer Order",
+      "description": "Fulfillment order split per farm vendor for accurate analytics and automated payouts.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[A-Z0-9\\-]+$" },
+        "buyerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "buyerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "vendorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "farmId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "farmName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "items": { "type": "array", "description": "Bounded array of up to 20 line items." },
+        "subtotal": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["placed", "packed", "out_for_delivery", "delivered", "cancelled"] },
+        "deliveryZone": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "addressLabel": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "deliveryX": { "type": "number" },
+        "deliveryY": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["instant_pay", "card", "cod"] },
+        "routeStopIndex": { "type": "number" },
+        "payoutSettled": { "type": "boolean" },
+        "payoutId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderNumber", "buyerId", "buyerName", "vendorId", "farmId", "farmName", "items", "subtotal", "deliveryFee", "totalAmount", "status", "deliveryZone", "addressLabel", "deliveryX", "deliveryY", "paymentMethod", "routeStopIndex", "payoutSettled", "payoutId", "createdAt", "updatedAt"]
+    },
+    "Payout": {
+      "title": "Automated Vendor Payout",
+      "description": "Settlement record transferring order revenue from Sukari to a local farm vendor.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vendorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "farmId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "farmName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "amount": { "type": "number" },
+        "platformFee": { "type": "number" },
+        "netAmount": { "type": "number" },
+        "orderCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["processing", "scheduled", "paid"] },
+        "schedule": { "type": "string", "enum": ["daily", "weekly", "biweekly"] },
+        "bankLast4": { "type": "string", "maxLength": 4, "pattern": "^[0-9]{4}$" },
+        "referenceCode": { "type": "string", "minLength": 4, "maxLength": 40, "pattern": "^[A-Z0-9\\-]+$" },
+        "periodLabel": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "vendorId", "farmId", "farmName", "amount", "platformFee", "netAmount", "orderCount", "status", "schedule", "bankLast4", "referenceCode", "periodLabel", "createdAt", "updatedAt"]
+    },
+    "DeliveryRoute": {
+      "title": "Delivery Route",
+      "description": "Optimized multi-stop delivery route computed via Nearest-Neighbor and 2-Opt TSP.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dispatcherId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vehicleName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "hubName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "stopOrderIds": { "type": "array", "description": "Bounded ordered list of up to 25 order IDs." },
+        "stopCount": { "type": "number" },
+        "totalDistanceKm": { "type": "number" },
+        "baselineDistanceKm": { "type": "number" },
+        "savedKm": { "type": "number" },
+        "estimatedMinutes": { "type": "number" },
+        "status": { "type": "string", "enum": ["planned", "dispatched", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "dispatcherId", "vehicleName", "hubName", "stopOrderIds", "stopCount", "totalDistanceKm", "baselineDistanceKm", "savedKm", "estimatedMinutes", "status", "createdAt", "updatedAt"]
+    },
+    "SeedSentinel": {
+      "title": "Seed Sentinel",
+      "description": "One-time flag preventing duplicate marketplace catalog seeding.",
+      "type": "object",
+      "properties": {
+        "seeded": { "type": "boolean" },
+        "seededBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "seededAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["seeded", "seededBy", "seededAt"]
+    },
+    "ArticlePage": {
+      "title": "Blog & Info Page",
+      "description": "Editorial blog article, guide, spreadsheet table, or info page synced from Google Drive.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "driveFileId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "excerpt": { "type": "string", "maxLength": 320 },
+        "content": { "type": "string", "maxLength": 25000 },
+        "kind": { "type": "string", "enum": ["blog", "info", "data", "file"] },
+        "mimeType": { "type": "string", "maxLength": 120 },
+        "folderPath": { "type": "string", "maxLength": 160 },
+        "sourceUrl": { "type": "string", "maxLength": 300 },
+        "thumbnailUrl": { "type": "string", "maxLength": 600 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "modifiedLabel": { "type": "string", "maxLength": 40 },
+        "wordCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "driveFileId", "title", "excerpt", "content", "kind", "mimeType", "folderPath", "sourceUrl", "authorId", "authorName", "modifiedLabel", "wordCount", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public profile and vendor payout configuration."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII storage accessible strictly to owner or admin."
+    },
+    "/farms/{farmId}": {
+      "schema": { "$ref": "#/entities/Farm" },
+      "description": "Public local farm directory."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Real-time grocery catalog with stock levels."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Per-farm fulfillment orders scoped to buyer and vendor."
+    },
+    "/payouts/{payoutId}": {
+      "schema": { "$ref": "#/entities/Payout" },
+      "description": "Automated vendor payout ledger."
+    },
+    "/routes/{routeId}": {
+      "schema": { "$ref": "#/entities/DeliveryRoute" },
+      "description": "Saved and dispatched optimized delivery routes."
+    },
+    "/meta/{docId}": {
+      "schema": { "$ref": "#/entities/SeedSentinel" },
+      "description": "One-time catalog seeding sentinel."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/ArticlePage" },
+      "description": "Public blog and info pages imported from Google Drive."
+    }
+  }
+}
