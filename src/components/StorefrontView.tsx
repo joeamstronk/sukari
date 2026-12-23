@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   ArrowRight,
   Database,
+  Globe,
   LogIn,
   LogOut,
   MapPin,
@@ -12,9 +13,9 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { IMAGE_ASSETS } from '../data/seedCatalog';
+import { useLanguage } from '../i18n/LanguageContext';
 import {
   AppView,
-  CATEGORY_LABELS,
   CartItem,
   DELIVERY_ZONES,
   Farm,
@@ -68,6 +69,7 @@ export function StorefrontView({
   seeding,
   loading,
 }: StorefrontViewProps) {
+  const { lang, setLang, t } = useLanguage();
   const [category, setCategory] = useState<'all' | ProductCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFarmId, setSelectedFarmId] = useState<string>('all');
@@ -110,17 +112,17 @@ export function StorefrontView({
 
   return (
     <div className="bg-white">
-      {/* Slim account & zone utility strip inside main canvas */}
+      {/* Slim account, zone & language utility strip */}
       <div className="bg-[#0D1117] text-white">
         <div className="max-w-[1320px] mx-auto px-5 md:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex flex-wrap items-center gap-4">
             <label className="inline-flex items-center gap-1.5 text-slate-300">
               <MapPin className="w-3.5 h-3.5 text-[#D4A017]" />
-              <span>Deliver to</span>
+              <span>{t.deliverTo}</span>
               <select
                 value={selectedZone}
                 onChange={(e) => onZoneChange(e.target.value)}
-                aria-label="Select delivery zone"
+                aria-label={t.deliverTo}
                 className="bg-transparent text-white font-medium border-b border-slate-600 focus:border-[#D4A017] focus:outline-none py-0.5 cursor-pointer"
               >
                 {DELIVERY_ZONES.map((z) => (
@@ -131,10 +133,30 @@ export function StorefrontView({
               </select>
             </label>
             <span aria-hidden="true" className="text-slate-600">·</span>
-            <span className="text-slate-300">15-min cold-chain dispatch</span>
+            <span className="text-slate-300">{t.fastDispatch}</span>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="inline-flex items-center gap-1.5 text-slate-300" role="group" aria-label="Language">
+              <Globe className="w-3.5 h-3.5 text-[#D4A017]" />
+              <button
+                onClick={() => setLang('id')}
+                className={`px-1.5 py-0.5 font-mono text-[11px] cursor-pointer transition-colors ${
+                  lang === 'id' ? 'text-[#0D1117] bg-[#F0C44B] font-semibold' : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                ID
+              </button>
+              <button
+                onClick={() => setLang('en')}
+                className={`px-1.5 py-0.5 font-mono text-[11px] cursor-pointer transition-colors ${
+                  lang === 'en' ? 'text-[#0D1117] bg-[#F0C44B] font-semibold' : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                EN
+              </button>
+            </div>
+
             {isUsingSeedPreview && isAuthenticated && (
               <button
                 onClick={onSeedCatalog}
@@ -142,21 +164,21 @@ export function StorefrontView({
                 className="inline-flex items-center gap-1.5 text-[#F0C44B] hover:text-white font-medium transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
               >
                 <Database className="w-3.5 h-3.5" />
-                {seeding ? 'Syncing Catalog...' : 'Sync Starter Catalog to DB'}
+                {seeding ? t.syncingCatalog : t.syncStarterCatalog}
               </button>
             )}
             {isAuthenticated ? (
               <div className="flex items-center gap-3">
                 <span className="inline-flex items-center gap-1.5 text-slate-200 whitespace-nowrap">
                   <UserCheck className="w-3.5 h-3.5 text-[#D4A017]" />
-                  {userDisplayName || 'Signed in'}
+                  {userDisplayName || t.signedInFallback}
                 </span>
                 <button
                   onClick={onSignOut}
                   className="inline-flex items-center gap-1 text-slate-400 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <LogOut className="w-3.5 h-3.5" />
-                  Sign out
+                  {t.signOut}
                 </button>
               </div>
             ) : (
@@ -165,53 +187,51 @@ export function StorefrontView({
                 className="inline-flex items-center gap-1.5 text-[#F0C44B] hover:text-white font-medium transition-colors cursor-pointer whitespace-nowrap"
               >
                 <LogIn className="w-3.5 h-3.5" />
-                Sign in with Google
+                {t.signInGoogle}
               </button>
             )}
           </div>
         </div>
       </div>
 
-      {/* Hero Split — items-stretch for crisp height parity */}
+      {/* Hero Split */}
       <section className="max-w-[1320px] mx-auto px-5 md:px-8 pt-10 pb-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
           <div className="lg:col-span-5 flex flex-col justify-between py-2">
             <div>
-              <p className="text-xs font-medium text-[#1348B8] mb-3">
-                Farm-direct quick grocery marketplace
-              </p>
+              <p className="text-xs font-medium text-[#1348B8] mb-3">{t.heroKicker}</p>
               <h1
                 className="font-display text-[clamp(2.35rem,4vw,3.6rem)] font-bold leading-[1.06] tracking-tight text-[#0D1117] mb-5"
                 style={{ textWrap: 'balance' }}
               >
-                Fresh harvest from local farms, at your door fast.
+                {t.heroTitle}
               </h1>
               <p className="text-[15px] leading-relaxed text-slate-600 max-w-md mb-7">
-                Shop live-tracked inventory directly from neighborhood growers. Every order feeds optimized delivery routes and automated farmer payouts.
+                {t.heroSubtitle}
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   onClick={scrollToCatalog}
                   className="inline-flex items-center gap-2 bg-[#1348B8] hover:bg-[#0E3790] text-white text-sm font-medium px-6 py-3 transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  Shop Harvest
+                  {t.shopHarvest}
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => onNavigate('vendor')}
                   className="inline-flex items-center gap-2 border border-[#0D1117] text-[#0D1117] hover:bg-[#0D1117] hover:text-white text-sm font-medium px-5 py-3 transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  Open Vendor Hub
+                  {t.openVendorHub}
                 </button>
               </div>
             </div>
 
             <div className="pt-8 mt-8 border-t border-[#E2E7EF] flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600">
-              <span className="font-medium text-[#0D1117]">Verified local farms</span>
+              <span className="font-medium text-[#0D1117]">{t.trustFarms}</span>
               <span aria-hidden="true" className="text-slate-300">·</span>
-              <span>Live stock counts</span>
+              <span>{t.trustStock}</span>
               <span aria-hidden="true" className="text-slate-300">·</span>
-              <span className="text-[#B8860B] font-medium">Daily automated payouts</span>
+              <span className="text-[#B8860B] font-medium">{t.trustPayouts}</span>
             </div>
           </div>
 
@@ -220,7 +240,7 @@ export function StorefrontView({
               {!imgErrors.hero ? (
                 <img
                   src={IMAGE_ASSETS.hero}
-                  alt="Fresh farm groceries including heirloom tomatoes, spinach, citrus, sourdough bread, raw honey, and pasture eggs beside a cobalt ceramic bowl"
+                  alt={t.heroTitle}
                   referrerPolicy="no-referrer"
                   onError={() => setImgErrors((prev) => ({ ...prev, hero: true }))}
                   className="w-full h-full object-cover object-center"
@@ -228,12 +248,12 @@ export function StorefrontView({
               ) : (
                 <div className="w-full h-full bg-gradient-to-br from-[#EEF3FC] via-white to-[#FCF7E8] flex flex-col items-center justify-center p-8 text-center">
                   <ShoppingBasket className="w-12 h-12 text-[#1348B8] mb-3" />
-                  <p className="font-display text-xl font-semibold text-[#0D1117]">Sukari Farm Harvest</p>
+                  <p className="font-display text-xl font-semibold text-[#0D1117]">Sukari</p>
                 </div>
               )}
               <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0D1117]/75 via-[#0D1117]/30 to-transparent flex items-end p-5">
                 <div className="flex flex-wrap items-center justify-between w-full gap-2 text-white text-xs">
-                  <span className="font-medium">Morning harvest arrivals · Chilled micro-hub dispatch</span>
+                  <span className="font-medium">{t.heroCaption}</span>
                   <span className="font-mono tabular-nums text-[#F0C44B]">AVG 14 MIN</span>
                 </div>
               </div>
@@ -242,31 +262,31 @@ export function StorefrontView({
         </div>
       </section>
 
-      {/* Full-width 4-column operational strip directly below hero */}
+      {/* KPI Strip */}
       <section className="border-y border-[#E2E7EF] bg-[#F6F8FB]">
         <div className="max-w-[1320px] mx-auto px-5 md:px-8 grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#E2E7EF]">
           <div className="py-5 pr-4">
-            <p className="text-xs text-slate-500 mb-1">Live inventory units</p>
+            <p className="text-xs text-slate-500 mb-1">{t.kpiUnits}</p>
             <p className="font-mono text-2xl font-semibold tabular-nums text-[#0D1117]">
               {totalUnitsAvailable.toLocaleString()}
             </p>
           </div>
           <div className="py-5 lg:px-6">
-            <p className="text-xs text-slate-500 mb-1">Partner local farms</p>
+            <p className="text-xs text-slate-500 mb-1">{t.kpiFarms}</p>
             <p className="font-mono text-2xl font-semibold tabular-nums text-[#1348B8]">
               {farms.length}
             </p>
           </div>
           <div className="py-5 lg:px-6 pr-4">
-            <p className="text-xs text-slate-500 mb-1">Low-stock alerts</p>
+            <p className="text-xs text-slate-500 mb-1">{t.kpiLowStock}</p>
             <p className={`font-mono text-2xl font-semibold tabular-nums ${lowStockCount > 0 ? 'text-[#C81E2B]' : 'text-[#0D1117]'}`}>
               {lowStockCount}
             </p>
           </div>
           <div className="py-5 lg:pl-6">
-            <p className="text-xs text-slate-500 mb-1">Farmer payout cycle</p>
+            <p className="text-xs text-slate-500 mb-1">{t.kpiPayoutCycle}</p>
             <p className="font-mono text-2xl font-semibold tabular-nums text-[#B8860B]">
-              Daily / 24h
+              {t.dailyCycle}
             </p>
           </div>
         </div>
@@ -277,11 +297,11 @@ export function StorefrontView({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
           <div>
             <h2 className="font-display text-3xl font-bold tracking-tight text-[#0D1117] mb-2">
-              Shop Today&apos;s Harvest
+              {t.catalogTitle}
             </h2>
             <p className="text-sm text-slate-600">
-              {filteredProducts.length} items ready for express dispatch to {selectedZone}
-              {isUsingSeedPreview ? ' · Preview catalog' : ' · Synced with live inventory'}
+              {t.itemsReady(filteredProducts.length, selectedZone)} ·{' '}
+              {isUsingSeedPreview ? t.previewMode : t.syncedLive}
             </p>
           </div>
 
@@ -292,8 +312,8 @@ export function StorefrontView({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search produce, farm, milk..."
-                aria-label="Search groceries"
+                placeholder={t.searchPlaceholder}
+                aria-label={t.searchPlaceholder}
                 className="w-full sm:w-64 pl-9 pr-3 py-2 text-sm border border-[#E2E7EF] bg-white text-[#0D1117] placeholder:text-slate-400 focus:outline-none focus:border-[#1348B8]"
               />
             </div>
@@ -301,10 +321,10 @@ export function StorefrontView({
             <select
               value={selectedFarmId}
               onChange={(e) => setSelectedFarmId(e.target.value)}
-              aria-label="Filter by local farm"
+              aria-label={t.allLocalFarms}
               className="py-2 px-3 text-sm border border-[#E2E7EF] bg-white text-[#0D1117] focus:outline-none focus:border-[#1348B8] cursor-pointer"
             >
-              <option value="all">All Local Farms</option>
+              <option value="all">{t.allLocalFarms}</option>
               {farms.map((farm) => (
                 <option key={farm.id} value={farm.id}>
                   {farm.name}
@@ -314,7 +334,6 @@ export function StorefrontView({
           </div>
         </div>
 
-        {/* Category segmented buttons */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-2 mb-8 border-b border-[#E2E7EF]">
           {CATEGORIES.map((cat) => {
             const active = category === cat;
@@ -328,13 +347,12 @@ export function StorefrontView({
                     : 'border-transparent text-slate-600 hover:text-[#0D1117]'
                 }`}
               >
-                {CATEGORY_LABELS[cat]}
+                {t.categories[cat]}
               </button>
             );
           })}
         </div>
 
-        {/* Product Grid */}
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
             {[1, 2, 3, 4, 5, 6].map((n) => (
@@ -351,8 +369,8 @@ export function StorefrontView({
         ) : filteredProducts.length === 0 ? (
           <div className="border border-[#E2E7EF] bg-[#F6F8FB] py-16 px-6 text-center">
             <ShoppingBasket className="w-8 h-8 text-slate-400 mx-auto mb-3" />
-            <p className="font-display text-lg font-semibold text-[#0D1117] mb-1">No matching harvest items</p>
-            <p className="text-sm text-slate-600 mb-5">Try clearing your search term or selecting a different farm.</p>
+            <p className="font-display text-lg font-semibold text-[#0D1117] mb-1">{t.noMatchingItems}</p>
+            <p className="text-sm text-slate-600 mb-5">{t.noMatchingHint}</p>
             <button
               onClick={() => {
                 setCategory('all');
@@ -361,7 +379,7 @@ export function StorefrontView({
               }}
               className="px-4 py-2 bg-[#1348B8] text-white text-sm font-medium hover:bg-[#0E3790] transition-colors cursor-pointer"
             >
-              Reset Filters
+              {t.resetFilters}
             </button>
           </div>
         ) : (
@@ -401,14 +419,14 @@ export function StorefrontView({
                         <span aria-hidden="true" className="text-slate-300 shrink-0">·</span>
                         <span
                           className={`font-medium shrink-0 tabular-nums ${
-                            isOutOfStock
-                              ? 'text-[#C81E2B]'
-                              : isLowStock
-                                ? 'text-[#C81E2B]'
-                                : 'text-[#0D1117]'
+                            isOutOfStock || isLowStock ? 'text-[#C81E2B]' : 'text-[#0D1117]'
                           }`}
                         >
-                          {isOutOfStock ? 'Out of stock' : isLowStock ? `Low · ${product.stock} left` : `${product.stock} left`}
+                          {isOutOfStock
+                            ? t.outOfStock
+                            : isLowStock
+                              ? t.lowStockLeft(product.stock)
+                              : t.stockLeft(product.stock)}
                         </span>
                       </div>
 
@@ -436,7 +454,7 @@ export function StorefrontView({
                         <div className="inline-flex items-center border border-[#1348B8] bg-[#EEF3FC]">
                           <button
                             onClick={() => onUpdateCartQty(product.id, -1)}
-                            aria-label={`Remove one ${product.name}`}
+                            aria-label={`-1 ${product.name}`}
                             className="w-8 h-8 flex items-center justify-center text-[#1348B8] hover:bg-[#1348B8] hover:text-white transition-colors cursor-pointer"
                           >
                             <Minus className="w-3.5 h-3.5" />
@@ -447,7 +465,7 @@ export function StorefrontView({
                           <button
                             onClick={() => onUpdateCartQty(product.id, 1)}
                             disabled={inCartQty >= product.stock}
-                            aria-label={`Add one more ${product.name}`}
+                            aria-label={`+1 ${product.name}`}
                             className="w-8 h-8 flex items-center justify-center text-[#1348B8] hover:bg-[#1348B8] hover:text-white transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             <Plus className="w-3.5 h-3.5" />
@@ -460,7 +478,7 @@ export function StorefrontView({
                           className="inline-flex items-center gap-1.5 bg-[#0D1117] hover:bg-[#1348B8] disabled:bg-slate-200 disabled:text-slate-500 text-white text-xs font-medium px-4 py-2 transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <Plus className="w-3.5 h-3.5" />
-                          {isOutOfStock ? 'Sold Out' : 'Add'}
+                          {isOutOfStock ? t.soldOutBtn : t.addBtn}
                         </button>
                       )}
                     </div>
@@ -477,14 +495,16 @@ export function StorefrontView({
         <div className="max-w-[1320px] mx-auto px-5 md:px-8 py-12">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
             <div>
-              <h2 className="font-display text-2xl font-bold text-[#0D1117] mb-1">Partner Farms & Producers</h2>
-              <p className="text-sm text-slate-600">Direct sourcing keeps shelves fresher and settles earnings automatically.</p>
+              <h2 className="font-display text-2xl font-bold text-[#0D1117] mb-1">
+                {t.partnerFarmsTitle}
+              </h2>
+              <p className="text-sm text-slate-600">{t.partnerFarmsSubtitle}</p>
             </div>
             <button
               onClick={() => onNavigate('routes')}
               className="text-sm font-medium text-[#1348B8] hover:underline inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
-              Inspect Delivery Routes
+              {t.inspectRoutes}
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -493,13 +513,15 @@ export function StorefrontView({
               <div key={farm.id} className="bg-white border border-[#E2E7EF] p-6 flex flex-col justify-between">
                 <div>
                   <p className="text-xs text-[#B8860B] font-medium mb-1">
-                    {farm.region} · {farm.rating.toFixed(1)} rating
+                    {farm.region} · {t.ratingLabel(farm.rating.toFixed(1))}
                   </p>
                   <h3 className="font-display text-xl font-semibold text-[#0D1117] mb-1.5">{farm.name}</h3>
                   <p className="text-sm text-slate-600 mb-5">{farm.specialty}</p>
                 </div>
                 <div className="pt-4 border-t border-[#E2E7EF] flex items-center justify-between text-xs">
-                  <span className="font-mono tabular-nums text-slate-600">Avg. {farm.leadTimeMinutes} min prep</span>
+                  <span className="font-mono tabular-nums text-slate-600">
+                    {t.avgPrep(farm.leadTimeMinutes)}
+                  </span>
                   <button
                     onClick={() => {
                       setSelectedFarmId(farm.id);
@@ -507,7 +529,7 @@ export function StorefrontView({
                     }}
                     className="font-medium text-[#1348B8] hover:underline cursor-pointer"
                   >
-                    Filter items
+                    {t.filterItems}
                   </button>
                 </div>
               </div>

@@ -11,6 +11,7 @@ import {
   Search,
   Trash2,
 } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 import {
   DEFAULT_DRIVE_FOLDER_ID,
   DEFAULT_DRIVE_FOLDER_URL,
@@ -242,6 +243,7 @@ export function BlogInfoView({
   onUpdateArticleKind,
   onDeleteArticle,
 }: BlogInfoViewProps) {
+  const { t } = useLanguage();
   const [kindFilter, setKindFilter] = useState<'all' | ArticleKind>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [folderInput, setFolderInput] = useState(DEFAULT_DRIVE_FOLDER_URL);
@@ -338,7 +340,7 @@ export function BlogInfoView({
       >
         <Icon className={iconCls} />
         {!compact && (
-          <span className="mt-2 text-xs font-medium text-slate-600">{KIND_LABELS[item.kind]}</span>
+          <span className="mt-2 text-xs font-medium text-slate-600">{t.articleKinds[item.kind]}</span>
         )}
       </div>
     );
@@ -366,13 +368,11 @@ export function BlogInfoView({
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#E2E7EF] mb-7">
           <div>
-            <p className="text-xs font-medium text-[#B8860B] mb-1">Sukari journal & help center</p>
+            <p className="text-xs font-medium text-[#B8860B] mb-1">{t.journalKicker}</p>
             <h1 className="font-display text-3xl font-bold tracking-tight text-[#0D1117]">
-              Blog & Info Pages
+              {t.journalTitle}
             </h1>
-            <p className="text-sm text-slate-600 mt-1">
-              Stories, guides, policies, and farm resources synced directly from Google Drive.
-            </p>
+            <p className="text-sm text-slate-600 mt-1">{t.journalSubtitle}</p>
           </div>
           <a
             href={DEFAULT_DRIVE_FOLDER_URL}
@@ -381,7 +381,7 @@ export function BlogInfoView({
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1348B8] hover:underline whitespace-nowrap"
           >
             <FolderOpen className="w-4 h-4" />
-            Open Source Drive Folder
+            {t.openSourceFolder}
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
@@ -392,19 +392,17 @@ export function BlogInfoView({
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
               <div>
                 <h2 className="font-display text-lg font-semibold text-[#0D1117] mb-1">
-                  Connect Google Drive to import folder content
+                  {t.connectDriveTitle}
                 </h2>
-                <p className="text-sm text-slate-600 max-w-xl">
-                  Sign in with Google to read documents, spreadsheets, slides, and guides from your linked Drive folder and publish them into Sukari&apos;s Blog &amp; Info pages.
-                </p>
+                <p className="text-sm text-slate-600 max-w-xl">{t.connectDriveHint}</p>
               </div>
-              <GoogleSignInButton onClick={() => void onSignInWithDrive()} disabled={syncing} />
+              <GoogleSignInButton onClick={() => void onSignInWithDrive()} disabled={syncing} label={t.signInGoogle} />
             </div>
           ) : (
             <div className="flex flex-col lg:flex-row lg:items-center gap-4">
               <div className="flex-1 min-w-0">
                 <label className="block text-xs font-medium text-slate-600 mb-1">
-                  Google Drive folder URL or ID
+                  {t.driveFolderLabel}
                 </label>
                 <input
                   type="text"
@@ -421,7 +419,7 @@ export function BlogInfoView({
                   className="inline-flex items-center gap-2 bg-[#1348B8] hover:bg-[#0E3790] disabled:opacity-60 text-white text-sm font-medium px-5 py-2.5 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
-                  {syncing ? 'Importing...' : 'Sync Folder Content'}
+                  {syncing ? t.importingBtn : t.syncFolderBtn}
                 </button>
               </div>
             </div>
@@ -437,11 +435,8 @@ export function BlogInfoView({
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 {syncError}
               </span>
-              <button
-                onClick={() => void onSignInWithDrive()}
-                className="font-medium underline cursor-pointer whitespace-nowrap"
-              >
-                Reconnect Google
+              <button onClick={() => void onSignInWithDrive()} className="font-medium underline cursor-pointer whitespace-nowrap">
+                {t.reconnectGoogle}
               </button>
             </div>
           )}
@@ -458,12 +453,10 @@ export function BlogInfoView({
                     key={k}
                     onClick={() => setKindFilter(k)}
                     className={`px-3.5 py-2 text-sm font-medium border-b-2 -mb-[13px] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      active
-                        ? 'border-[#1348B8] text-[#1348B8]'
-                        : 'border-transparent text-slate-600 hover:text-[#0D1117]'
+                      active ? 'border-[#1348B8] text-[#1348B8]' : 'border-transparent text-slate-600 hover:text-[#0D1117]'
                     }`}
                   >
-                    {KIND_LABELS[k]} ({countByKind[k]})
+                    {t.articleKinds[k]} ({countByKind[k]})
                   </button>
                 );
               })}
@@ -474,7 +467,7 @@ export function BlogInfoView({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search pages..."
+                placeholder={t.searchPagesPlaceholder}
                 className="w-full pl-9 pr-3 py-2 text-sm border border-[#E2E7EF] bg-white focus:outline-none focus:border-[#1348B8]"
               />
             </div>
@@ -495,12 +488,10 @@ export function BlogInfoView({
           <div className="bg-white border border-[#E2E7EF] py-16 px-6 text-center">
             <BookOpen className="w-10 h-10 text-[#1348B8] mx-auto mb-3" />
             <h2 className="font-display text-xl font-bold text-[#0D1117] mb-2">
-              {hasDriveToken ? 'No imported pages yet' : 'Ready to import your Drive folder'}
+              {hasDriveToken ? t.noImportedTitle : t.readyImportTitle}
             </h2>
             <p className="text-sm text-slate-600 max-w-md mx-auto mb-6">
-              {hasDriveToken
-                ? 'Click "Sync Folder Content" above to read every document, guide, spreadsheet, and file from your Google Drive folder and publish them here.'
-                : 'Connect Google Drive above using the Sign in with Google button to load your documents into Sukari Blog & Info pages.'}
+              {hasDriveToken ? t.noImportedHint : t.readyImportHint}
             </p>
             {hasDriveToken && (
               <button
@@ -509,22 +500,16 @@ export function BlogInfoView({
                 className="inline-flex items-center gap-2 bg-[#1348B8] hover:bg-[#0E3790] text-white text-sm font-medium px-5 py-2.5 cursor-pointer disabled:opacity-60"
               >
                 <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
-                Sync Folder Content
+                {t.syncFolderBtn}
               </button>
             )}
           </div>
         ) : filtered.length === 0 ? (
           <div className="bg-white border border-[#E2E7EF] py-12 px-6 text-center">
-            <p className="font-display text-lg font-semibold text-[#0D1117] mb-1">No matching pages</p>
-            <p className="text-sm text-slate-600 mb-4">Clear your search filter to view all imported pages.</p>
-            <button
-              onClick={() => {
-                setKindFilter('all');
-                setSearchQuery('');
-              }}
-              className="px-4 py-2 bg-[#0D1117] text-white text-xs font-medium cursor-pointer"
-            >
-              Reset Filter
+            <p className="font-display text-lg font-semibold text-[#0D1117] mb-1">{t.noMatchingPages}</p>
+            <p className="text-sm text-slate-600 mb-4">{t.clearSearchHint}</p>
+            <button onClick={() => { setKindFilter('all'); setSearchQuery(''); }} className="px-4 py-2 bg-[#0D1117] text-white text-xs font-medium cursor-pointer">
+              {t.resetFilter}
             </button>
           </div>
         ) : (
@@ -560,7 +545,7 @@ export function BlogInfoView({
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 mb-1">
                         <span className={active ? 'text-[#1348B8] font-medium' : 'text-[#B8860B] font-medium'}>
-                          {KIND_LABELS[item.kind]}
+                          {t.articleKinds[item.kind]}
                         </span>
                         <span className="font-mono tabular-nums shrink-0">{item.modifiedLabel}</span>
                       </div>
@@ -581,7 +566,7 @@ export function BlogInfoView({
               <article className="lg:col-span-8 bg-white border border-[#E2E7EF] p-7 md:p-10">
                 <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 mb-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium text-[#1348B8]">{KIND_LABELS[activeArticle.kind]}</span>
+                    <span className="font-medium text-[#1348B8]">{t.articleKinds[activeArticle.kind]}</span>
                     <span aria-hidden="true">·</span>
                     <span>{activeArticle.folderPath}</span>
                     <span aria-hidden="true">·</span>
@@ -589,7 +574,7 @@ export function BlogInfoView({
                     {activeArticle.wordCount > 0 && activeArticle.kind !== 'file' && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span>{readMinutes(activeArticle.wordCount)} min read</span>
+                        <span>{t.minRead(readMinutes(activeArticle.wordCount))}</span>
                       </>
                     )}
                   </div>
@@ -599,7 +584,7 @@ export function BlogInfoView({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-[#1348B8] hover:underline font-medium"
                   >
-                    Open in Drive
+                    {t.openInDrive}
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 </div>
@@ -611,7 +596,7 @@ export function BlogInfoView({
                 {canManageArticle(activeArticle) && (
                   <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-[#E2E7EF] text-xs">
                     <label className="inline-flex items-center gap-2 text-slate-600">
-                      <span>Section:</span>
+                      <span>{t.sectionLabel}</span>
                       <select
                         value={activeArticle.kind}
                         onChange={(e) =>
@@ -619,10 +604,10 @@ export function BlogInfoView({
                         }
                         className="px-2.5 py-1 border border-[#E2E7EF] bg-white text-[#0D1117] focus:outline-none focus:border-[#1348B8] cursor-pointer"
                       >
-                        <option value="blog">Blog</option>
-                        <option value="info">Info & Guides</option>
-                        <option value="data">Tables & Data</option>
-                        <option value="file">Files & Media</option>
+                        <option value="blog">{t.articleKinds.blog}</option>
+                        <option value="info">{t.articleKinds.info}</option>
+                        <option value="data">{t.articleKinds.data}</option>
+                        <option value="file">{t.articleKinds.file}</option>
                       </select>
                     </label>
                     <button
@@ -630,7 +615,7 @@ export function BlogInfoView({
                       className="inline-flex items-center gap-1.5 text-slate-500 hover:text-[#C81E2B] cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                      Remove Page
+                      {t.removePage}
                     </button>
                   </div>
                 )}
@@ -643,7 +628,7 @@ export function BlogInfoView({
                       <div className="mb-6 border border-[#E2E7EF] bg-[#F6F8FB] overflow-hidden">
                         <img
                           src={activeThumb}
-                          alt={`Thumbnail preview for ${activeArticle.title}`}
+                          alt={activeArticle.title}
                           referrerPolicy="no-referrer"
                           onError={() =>
                             setBrokenThumbs((prev) => ({ ...prev, [activeArticle.id]: true }))
@@ -676,7 +661,7 @@ export function BlogInfoView({
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 bg-[#0D1117] hover:bg-[#1348B8] text-white font-medium px-3.5 py-2 transition-colors"
                     >
-                      View Original in Google Drive
+                      {t.viewOriginalDrive}
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   </div>
@@ -685,7 +670,7 @@ export function BlogInfoView({
                 {activeArticle.kind === 'data' && (
                   <div className="flex items-center gap-2 text-xs text-slate-500 mb-4">
                     <FileSpreadsheet className="w-4 h-4 text-[#B8860B]" />
-                    <span>Rendered from spreadsheet CSV export</span>
+                    <span>{t.csvRenderedHint}</span>
                   </div>
                 )}
 
@@ -701,17 +686,17 @@ export function BlogInfoView({
         <div className="fixed inset-0 z-50 bg-[#0D1117]/50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
           <div className="bg-white border border-[#E2E7EF] max-w-md w-full p-6">
             <h3 className="font-display text-lg font-bold text-[#0D1117] mb-2">
-              Remove this page?
+              {t.confirmRemoveTitle}
             </h3>
             <p className="text-sm text-slate-600 mb-6">
-              This removes &ldquo;{confirmDelete.title}&rdquo; from Sukari&apos;s Blog &amp; Info pages. The original file in Google Drive will not be modified or deleted.
+              {t.confirmRemoveBody(confirmDelete.title)}
             </p>
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setConfirmDelete(null)}
                 className="px-4 py-2 text-xs font-medium border border-[#E2E7EF] text-slate-700 hover:bg-[#F6F8FB] cursor-pointer"
               >
-                Cancel
+                {t.cancel}
               </button>
               <button
                 onClick={async () => {
@@ -722,7 +707,7 @@ export function BlogInfoView({
                 }}
                 className="px-4 py-2 text-xs font-medium bg-[#C81E2B] hover:bg-[#A61722] text-white cursor-pointer"
               >
-                Remove Page
+                {t.removePage}
               </button>
             </div>
           </div>

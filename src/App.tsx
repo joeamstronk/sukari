@@ -26,6 +26,7 @@ import { StorefrontView } from './components/StorefrontView';
 import { TopNav } from './components/TopNav';
 import { VendorHubView } from './components/VendorHubView';
 import { IMAGE_ASSETS, STARTER_FARMS, STARTER_PRODUCTS } from './data/seedCatalog';
+import { useLanguage } from './i18n/LanguageContext';
 import {
   DEFAULT_DRIVE_FOLDER_ID,
   DriveAuthError,
@@ -76,6 +77,7 @@ function makeCategoryImage(category: ProductCategory): string {
 }
 
 function MarketplaceApp() {
+  const { lang, setLang, t } = useLanguage();
   const [activeView, setActiveView] = useState<AppView>('market');
   const [cartOpen, setCartOpen] = useState(false);
   const [selectedZone, setSelectedZone] = useState(DELIVERY_ZONES[0].name);
@@ -880,24 +882,42 @@ function MarketplaceApp() {
 
       <footer className="border-t border-[#E2E7EF] bg-[#0D1117] text-slate-300">
         <div className="max-w-[1320px] mx-auto px-5 md:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <span className="font-display text-lg font-bold text-white">Sukari</span>
             <span aria-hidden="true" className="text-slate-600">·</span>
-            <span>Farm-direct groceries, live stock & automated payouts</span>
+            <span>{t.footerTagline}</span>
           </div>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center gap-5">
             <button onClick={() => setActiveView('market')} className="hover:text-white cursor-pointer">
-              Market
+              {t.navMarket}
             </button>
             <button onClick={() => setActiveView('vendor')} className="hover:text-white cursor-pointer">
-              Vendor Hub
+              {t.navVendor}
             </button>
             <button onClick={() => setActiveView('routes')} className="hover:text-white cursor-pointer">
-              Routes
+              {t.navRoutes}
             </button>
             <button onClick={() => setActiveView('journal')} className="hover:text-white cursor-pointer">
-              Journal
+              {t.navJournal}
             </button>
+            <div className="inline-flex items-center gap-1 border-l border-slate-700 pl-4">
+              <button
+                onClick={() => setLang('id')}
+                className={`px-1.5 py-0.5 font-mono text-[11px] cursor-pointer ${
+                  lang === 'id' ? 'text-[#0D1117] bg-[#F0C44B] font-semibold' : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                ID
+              </button>
+              <button
+                onClick={() => setLang('en')}
+                className={`px-1.5 py-0.5 font-mono text-[11px] cursor-pointer ${
+                  lang === 'en' ? 'text-[#0D1117] bg-[#F0C44B] font-semibold' : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                EN
+              </button>
+            </div>
             <span className="text-slate-500">© {new Date().getFullYear()} Sukari</span>
           </div>
         </div>
