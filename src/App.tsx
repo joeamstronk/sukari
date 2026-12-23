@@ -28,16 +28,10 @@ import { VendorHubView } from './components/VendorHubView';
 import { IMAGE_ASSETS, STARTER_FARMS, STARTER_PRODUCTS } from './data/seedCatalog';
 import { useLanguage } from './i18n/LanguageContext';
 import {
-  DEFAULT_DRIVE_FOLDER_ID,
-  DriveAuthError,
-  syncDriveFolderArticles,
-} from './lib/driveSync';
-import {
   OperationType,
   auth,
   clearAccessToken,
   db,
-  getAccessToken,
   handleFirestoreError,
   signInWithGoogle,
   subscribeAuthState,
@@ -45,8 +39,6 @@ import {
 import { SUKARI_HUB } from './lib/routeOptimizer';
 import {
   AppView,
-  ArticleKind,
-  ArticlePage,
   CartItem,
   DELIVERY_ZONES,
   DeliveryRoute,
@@ -86,14 +78,11 @@ function MarketplaceApp() {
   // Auth state
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
-  const [driveToken, setDriveToken] = useState<string | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
 
   // Firestore synced data
   const [dbFarms, setDbFarms] = useState<Farm[]>([]);
   const [dbProducts, setDbProducts] = useState<Product[]>([]);
-  const [articles, setArticles] = useState<ArticlePage[]>([]);
-  const [articlesLoaded, setArticlesLoaded] = useState(false);
   const [farmsLoaded, setFarmsLoaded] = useState(false);
   const [productsLoaded, setProductsLoaded] = useState(false);
   const [buyerOrders, setBuyerOrders] = useState<Order[]>([]);
@@ -101,9 +90,6 @@ function MarketplaceApp() {
   const [payouts, setPayouts] = useState<PayoutRecord[]>([]);
   const [savedRoutes, setSavedRoutes] = useState<DeliveryRoute[]>([]);
   const [seeding, setSeeding] = useState(false);
-  const [driveSyncing, setDriveSyncing] = useState(false);
-  const [driveSyncProgress, setDriveSyncProgress] = useState<string | null>(null);
-  const [driveSyncError, setDriveSyncError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -113,9 +99,8 @@ function MarketplaceApp() {
 
   // Auth subscription & profile hydration
   useEffect(() => {
-    const unsub = subscribeAuthState(async (nextUser, nextToken) => {
+    const unsub = subscribeAuthState(async (nextUser) => {
       setUser(nextUser);
-      setDriveToken(nextToken);
       setAuthReady(true);
       if (!nextUser) {
         setUserProfile(null);
@@ -123,7 +108,6 @@ function MarketplaceApp() {
         setVendorOrders([]);
         setPayouts([]);
         setSavedRoutes([]);
-        setDriveToken(null);
         return;
       }
 
@@ -191,25 +175,9 @@ function MarketplaceApp() {
       },
     );
 
-    const articlesQ = query(collection(db, 'articles'), limit(50));
-    const unsubArticles = onSnapshot(
-      articlesQ,
-      (snap) => {
-        const list = snap.docs.map((d) => d.data() as ArticlePage);
-        list.sort((a, b) => a.title.localeCompare(b.title));
-        setArticles(list);
-        setArticlesLoaded(true);
-      },
-      (err) => {
-        console.error('Articles snapshot error:', err);
-        setArticlesLoaded(true);
-      },
-    );
-
     return () => {
       unsubFarms();
       unsubProducts();
-      unsubArticles();
     };
   }, []);
 
@@ -277,10 +245,8 @@ function MarketplaceApp() {
 
   const handleSignIn = async () => {
     try {
-      const { user: signedInUser, accessToken } = await signInWithGoogle();
+      const { user: signedInUser } = await signInWithGoogle();
       setUser(signedInUser);
-      setDriveToken(accessToken);
-      setDriveSyncError(null);
       showToast('Signed in to Sukari');
     } catch (err) {
       console.error('Sign in failed:', err);
@@ -288,135 +254,9 @@ function MarketplaceApp() {
     }
   };
 
-  const handleSyncDriveFolder = async (folderId: string, tokenOverride?: string | null) => {
-    const activeToken = tokenOverride ?? driveToken ?? getAccessToken();
-    const activeUser = user ?? auth.currentUser;
-    if (!activeUser || !activeToken) {
-      setDriveSyncError('Please sign in with Google to grant read access to the folder.');
-      return;
-    }
-    setDriveSyncing(true);
-    setDriveSyncError(null);
-    setDriveSyncProgress('Scanning Google Drive folder...');
-
-    try {
-      const imported = await syncDriveFolderArticles({
-        folderId,
-        accessToken: activeToken,
-        authorId: activeUser.uid,
-        authorName: (activeUser.displayName || activeUser.email?.split('@')[0] || 'Sukari Editor').slice(0, 100),
-        onProgress: (curr, total, name) => {
-          setDriveSyncProgress(`Reading ${curr} of ${total}: ${name}`);
-        },
-      });
-
-      if (imported.length === 0) {
-        setDriveSyncProgress(null);
-        showToast('No files found in that Google Drive folder');
-        return;
-      }
-
-      setDriveSyncProgress(`Publishing ${imported.length} pages to Sukari...`);
-      const existingIds = new Set(articles.map((a) => a.id));
-      // Commit in batches safely below Firestore limits
-      const chunkSize = 20;
-      for (let i = 0; i < imported.length; i += chunkSize) {
-        const batch = writeBatch(db);
-        const slice = imported.slice(i, i + chunkSize);
-        for (const page of slice) {
-          const ref = doc(db, 'articles', page.id);
-          if (existingIds.has(page.id)) {
-            batch.update(ref, {
-              driveFileId: page.driveFileId,
-              title: page.title,
-              excerpt: page.excerpt,
-              content: page.content,
-              kind: page.kind,
-              mimeType: page.mimeType,
-              folderPath: page.folderPath,
-              sourceUrl: page.sourceUrl,
-              thumbnailUrl: page.thumbnailUrl || '',
-              authorName: page.authorName,
-              modifiedLabel: page.modifiedLabel,
-              wordCount: page.wordCount,
-              updatedAt: serverTimestamp(),
-            });
-          } else {
-            batch.set(ref, {
-              ...page,
-              createdAt: serverTimestamp(),
-              updatedAt: serverTimestamp(),
-            });
-          }
-        }
-        await batch.commit();
-      }
-      setDriveSyncProgress(null);
-      showToast(`Imported ${imported.length} page${imported.length === 1 ? '' : 's'} from Google Drive`);
-    } catch (err) {
-      setDriveSyncProgress(null);
-      if (err instanceof DriveAuthError) {
-        if (err.status === 401) {
-          clearAccessToken();
-          setDriveToken(null);
-        }
-        setDriveSyncError(err.message);
-        return;
-      }
-      const msg = err instanceof Error ? err.message : 'Unable to sync Google Drive folder.';
-      setDriveSyncError(msg);
-      if (msg.includes('Missing or insufficient permissions')) {
-        handleFirestoreError(err, OperationType.WRITE, 'articles');
-      }
-    } finally {
-      setDriveSyncing(false);
-    }
-  };
-
-  const handleSignInWithDrive = async () => {
-    try {
-      const { user: signedInUser, accessToken } = await signInWithGoogle();
-      setUser(signedInUser);
-      setDriveToken(accessToken);
-      setDriveSyncError(null);
-      if (accessToken) {
-        await handleSyncDriveFolder(DEFAULT_DRIVE_FOLDER_ID, accessToken);
-      } else {
-        setDriveSyncError('Google sign-in completed without Drive permission. Please try again and allow Drive access.');
-      }
-    } catch (err) {
-      console.error('Drive sign-in failed:', err);
-      setDriveSyncError('Sign-in was cancelled or blocked. Allow pop-ups and try again.');
-    }
-  };
-
-  const handleUpdateArticleKind = async (article: ArticlePage, nextKind: ArticleKind) => {
-    if (!user) return;
-    try {
-      await updateDoc(doc(db, 'articles', article.id), {
-        kind: nextKind,
-        updatedAt: serverTimestamp(),
-      });
-      showToast(`Moved "${article.title}" to ${nextKind}`);
-    } catch (err) {
-      handleFirestoreError(err, OperationType.UPDATE, `articles/${article.id}`);
-    }
-  };
-
-  const handleDeleteArticle = async (article: ArticlePage) => {
-    if (!user) return;
-    try {
-      await deleteDoc(doc(db, 'articles', article.id));
-      showToast(`Removed "${article.title}"`);
-    } catch (err) {
-      handleFirestoreError(err, OperationType.DELETE, `articles/${article.id}`);
-    }
-  };
-
   const handleSignOut = async () => {
     await signOut(auth);
     clearAccessToken();
-    setDriveToken(null);
     showToast('Signed out');
   };
 
@@ -861,23 +701,7 @@ function MarketplaceApp() {
           />
         )}
 
-        {activeView === 'journal' && (
-          <BlogInfoView
-            articles={articles}
-            articlesLoading={!articlesLoaded}
-            isAuthenticated={Boolean(user)}
-            hasDriveToken={Boolean(driveToken)}
-            driveToken={driveToken}
-            currentUid={uid}
-            syncing={driveSyncing}
-            syncProgress={driveSyncProgress}
-            syncError={driveSyncError}
-            onSignInWithDrive={handleSignInWithDrive}
-            onSyncFolder={(fid) => handleSyncDriveFolder(fid)}
-            onUpdateArticleKind={handleUpdateArticleKind}
-            onDeleteArticle={handleDeleteArticle}
-          />
-        )}
+        {activeView === 'journal' && <BlogInfoView />}
       </main>
 
       <footer className="border-t border-[#E2E7EF] bg-[#0D1117] text-slate-300">

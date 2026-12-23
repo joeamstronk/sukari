@@ -222,35 +222,25 @@ interface Dict {
   markAs: (label: string) => string;
   orderStatuses: Record<OrderStatus, string>;
 
-  // Journal / Blog & Info
+  // Journal / Photo & Video Gallery
   journalKicker: string;
   journalTitle: string;
   journalSubtitle: string;
   openSourceFolder: string;
-  connectDriveTitle: string;
-  connectDriveHint: string;
-  driveFolderLabel: string;
-  syncFolderBtn: string;
-  importingBtn: string;
-  reconnectGoogle: string;
-  searchPagesPlaceholder: string;
-  noImportedTitle: string;
-  readyImportTitle: string;
-  noImportedHint: string;
-  readyImportHint: string;
+  journalFilterAll: string;
+  journalFilterPhotos: string;
+  journalFilterVideos: string;
+  journalPhotoLabel: string;
+  journalVideoLabel: string;
+  journalSearchPlaceholder: string;
+  journalPrev: string;
+  journalNext: string;
+  journalGalleryHeading: string;
+  journalCountSummary: (photos: number, videos: number) => string;
   noMatchingPages: string;
   clearSearchHint: string;
   resetFilter: string;
-  openInDrive: string;
-  minRead: (min: number) => string;
-  sectionLabel: string;
-  removePage: string;
-  viewOriginalDrive: string;
-  csvRenderedHint: string;
-  confirmRemoveTitle: string;
-  confirmRemoveBody: (title: string) => string;
-  articleKinds: { all: string; blog: string; info: string; data: string; file: string };
-  noTableRows: string;
+  journalCounter: (current: number, total: number) => string;
 
   // Footer
   footerTagline: string;
@@ -481,44 +471,24 @@ const ID_DICT: Dict = {
     cancelled: 'Dibatalkan',
   },
 
-  journalKicker: 'Jurnal Sukari & pusat informasi',
-  journalTitle: 'Blog & Halaman Info',
-  journalSubtitle: 'Artikel, panduan, kebijakan, dan sumber daya yang disinkronkan dari Google Drive.',
-  openSourceFolder: 'Buka Folder Google Drive',
-  connectDriveTitle: 'Hubungkan Google Drive untuk mengimpor isi folder',
-  connectDriveHint:
-    'Masuk dengan Google untuk membaca dokumen, spreadsheet, slide, dan panduan dari folder Drive Anda lalu menayangkannya sebagai halaman Blog & Info Sukari.',
-  driveFolderLabel: 'URL atau ID folder Google Drive',
-  syncFolderBtn: 'Sinkronkan Isi Folder',
-  importingBtn: 'Mengimpor...',
-  reconnectGoogle: 'Hubungkan Ulang Google',
-  searchPagesPlaceholder: 'Cari halaman...',
-  noImportedTitle: 'Belum ada halaman terimpor',
-  readyImportTitle: 'Siap mengimpor folder Drive Anda',
-  noImportedHint:
-    'Klik "Sinkronkan Isi Folder" di atas untuk membaca dokumen, panduan, tabel, dan file dari Google Drive Anda.',
-  readyImportHint:
-    'Hubungkan Google Drive di atas dengan tombol Masuk dengan Google untuk memuat seluruh konten ke Blog & Info.',
-  noMatchingPages: 'Tidak ada halaman yang cocok',
-  clearSearchHint: 'Hapus kata kunci pencarian untuk melihat semua halaman.',
+  journalKicker: 'Dokumentasi lapangan Sukari',
+  journalTitle: 'Jurnal Foto & Video',
+  journalSubtitle: 'Rekaman asli aktivitas panen, budidaya, irigasi, dan pengiriman dari kebun petani mitra kami.',
+  openSourceFolder: 'Folder Sumber Drive',
+  journalFilterAll: 'Semua',
+  journalFilterPhotos: 'Foto',
+  journalFilterVideos: 'Video',
+  journalPhotoLabel: 'Foto',
+  journalVideoLabel: 'Video',
+  journalSearchPlaceholder: 'Cari foto atau video...',
+  journalPrev: 'Sebelumnya',
+  journalNext: 'Berikutnya',
+  journalGalleryHeading: 'Semua Dokumentasi',
+  journalCountSummary: (photos, videos) => `${photos} foto · ${videos} video`,
+  noMatchingPages: 'Tidak ada media yang cocok',
+  clearSearchHint: 'Coba hapus kata kunci pencarian atau pilih tab lain.',
   resetFilter: 'Reset Filter',
-  openInDrive: 'Buka di Drive',
-  minRead: (min) => `${min} mnt baca`,
-  sectionLabel: 'Bagian:',
-  removePage: 'Hapus Halaman',
-  viewOriginalDrive: 'Lihat Asli di Google Drive',
-  csvRenderedHint: 'Ditampilkan dari ekspor CSV spreadsheet',
-  confirmRemoveTitle: 'Hapus halaman ini?',
-  confirmRemoveBody: (title) =>
-    `Ini akan menghapus "${title}" dari halaman Blog & Info Sukari. File asli di Google Drive tidak akan diubah atau dihapus.`,
-  articleKinds: {
-    all: 'Semua Halaman',
-    blog: 'Blog',
-    info: 'Info & Panduan',
-    data: 'Tabel & Data',
-    file: 'File & Media',
-  },
-  noTableRows: 'Tidak ada baris data pada spreadsheet ini.',
+  journalCounter: (current, total) => `${current} dari ${total}`,
 
   footerTagline: 'Belanja segar langsung dari petani, stok real-time & pencairan otomatis',
 };
@@ -748,44 +718,24 @@ const EN_DICT: Dict = {
     cancelled: 'Cancelled',
   },
 
-  journalKicker: 'Sukari journal & help center',
-  journalTitle: 'Blog & Info Pages',
-  journalSubtitle: 'Stories, guides, policies, and farm resources synced directly from Google Drive.',
-  openSourceFolder: 'Open Source Drive Folder',
-  connectDriveTitle: 'Connect Google Drive to import folder content',
-  connectDriveHint:
-    "Sign in with Google to read documents, spreadsheets, slides, and guides from your linked Drive folder and publish them into Sukari's Blog & Info pages.",
-  driveFolderLabel: 'Google Drive folder URL or ID',
-  syncFolderBtn: 'Sync Folder Content',
-  importingBtn: 'Importing...',
-  reconnectGoogle: 'Reconnect Google',
-  searchPagesPlaceholder: 'Search pages...',
-  noImportedTitle: 'No imported pages yet',
-  readyImportTitle: 'Ready to import your Drive folder',
-  noImportedHint:
-    'Click "Sync Folder Content" above to read every document, guide, spreadsheet, and file from your Google Drive folder and publish them here.',
-  readyImportHint:
-    'Connect Google Drive above using the Sign in with Google button to load your documents into Sukari Blog & Info pages.',
-  noMatchingPages: 'No matching pages',
-  clearSearchHint: 'Clear your search filter to view all imported pages.',
+  journalKicker: 'Sukari field documentation',
+  journalTitle: 'Photo & Video Journal',
+  journalSubtitle: 'Original harvest, cultivation, irrigation, and dispatch footage from our partner farms.',
+  openSourceFolder: 'Source Drive Folder',
+  journalFilterAll: 'All',
+  journalFilterPhotos: 'Photos',
+  journalFilterVideos: 'Videos',
+  journalPhotoLabel: 'Photo',
+  journalVideoLabel: 'Video',
+  journalSearchPlaceholder: 'Search photos or videos...',
+  journalPrev: 'Previous',
+  journalNext: 'Next',
+  journalGalleryHeading: 'All Field Media',
+  journalCountSummary: (photos, videos) => `${photos} photos · ${videos} videos`,
+  noMatchingPages: 'No matching media found',
+  clearSearchHint: 'Try clearing your search term or switching filters.',
   resetFilter: 'Reset Filter',
-  openInDrive: 'Open in Drive',
-  minRead: (min) => `${min} min read`,
-  sectionLabel: 'Section:',
-  removePage: 'Remove Page',
-  viewOriginalDrive: 'View Original in Google Drive',
-  csvRenderedHint: 'Rendered from spreadsheet CSV export',
-  confirmRemoveTitle: 'Remove this page?',
-  confirmRemoveBody: (title) =>
-    `This removes "${title}" from Sukari's Blog & Info pages. The original file in Google Drive will not be modified or deleted.`,
-  articleKinds: {
-    all: 'All Pages',
-    blog: 'Blog',
-    info: 'Info & Guides',
-    data: 'Tables & Data',
-    file: 'Files & Media',
-  },
-  noTableRows: 'No table rows found in this spreadsheet.',
+  journalCounter: (current, total) => `${current} of ${total}`,
 
   footerTagline: 'Farm-direct groceries, live stock & automated payouts',
 };
